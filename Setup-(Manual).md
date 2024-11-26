@@ -1,5 +1,6 @@
 ## Requirements
 - A web server, such as Nginx or Apache
+- PostgreSQL, MariaDB, or MySQL (8.0+) server as a database
 - PHP 8.2+ with the following extensions:
 	* PDO + your database extension of choice
 	* openssl
@@ -13,7 +14,6 @@
 	* GD
 - [Composer](https://getcomposer.org) to install backend dependencies
 - [Node.js](https://nodejs.org) & NPM to install frontend dependencies
-- PostgreSQL, MariaDB, or MySQL (8.0+) server as a database
 - Your event's instance of [ConCat](https://concat.app) to allow volunteers and staff to authenticate with the system
 	* All users log in to the application using ConCat with OAuth.
 	* You will need Developer access to your event's ConCat instance to create the OAuth app.
