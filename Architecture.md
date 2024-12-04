@@ -6,18 +6,20 @@ A significant rework of the frontend is underway to modernize it by rebuilding i
 At the moment, the only page that has been fully rebuilt is the Manager Controls page.
 
 ## Frequently Used Directories
-- Routes: [routes](/routes)
-- Controllers: [app/Http/Controllers](/app/Http/Controllers)
-- Models: [app/Models](/app/Models)
-- Views: [resources/views](/resources/views)
-- Artisan commands: [app/Console/Commands](/app/Console/Commands)
-- Database migrations: [database/migrations](/database/migrations)
-- Configuration: [config](/config)
-- JavaScript/TypeScript assets: [resources/js](/resources/js)
-- Style assets (Sass/SCSS): [resources/sass](/resources/sass)
-- Image assets: [resources/img](/resources/img)
+
+-   Routes: [routes](/routes)
+-   Controllers: [app/Http/Controllers](/app/Http/Controllers)
+-   Models: [app/Models](/app/Models)
+-   Views: [resources/views](/resources/views)
+-   Artisan commands: [app/Console/Commands](/app/Console/Commands)
+-   Database migrations: [database/migrations](/database/migrations)
+-   Configuration: [config](/config)
+-   JavaScript/TypeScript assets: [resources/js](/resources/js)
+-   Style assets (Sass/SCSS): [resources/sass](/resources/sass)
+-   Image assets: [resources/img](/resources/img)
 
 ## Custom Artisan Commands
+
 Use `php artisan help` or `sail artisan help` to view a list of all available commands, not just custom ones.  
 Use `php artisan help <command name>` or `sail artisan help <command name>` to view detailed information for a specific command.
 
@@ -32,6 +34,7 @@ Use `php artisan help <command name>` or `sail artisan help <command name>` to v
 | telegram:poll          | Polls Telegram for updates (primarily for development use).                                                                                                                     |
 
 ## Database Models
+
 All database models are using UUIDv7 for their primary key (`id` column).
 Eloquent is being used heavily for nearly all database interactions.
 Foreign key constraints are used in the database whenever possible to ensure referential integrity at every step of the process.
@@ -54,19 +57,23 @@ All models and their relationships are listed below, alongside a brief descripti
 | User        | users         | Any user of the application. Has a role (Banned, Attendee, Volunteer, Staff, Lead, Manager, Admin) that determines permissions.                                                              |
 
 ## Permissions
+
 Permissions are implemented very simply at the moment.
 Users have a single assigned Role value, which is just an enum (Banned, Attendee, Volunteer, Staff, Lead, Manager, Admin).
-- Volunteer is the default role for users. They have time tracking capabilities, but not much else.
-- Leads can authorize/deauthorize Kiosks.
-- Managers can authorize/deauthorize Kiosks, view and manage volunteers' time entries, manage attendee log attendees and gatekeepers, and create users with a badge ID.
-- Admins can do anything, but especially are responsible for general entity CRUD operations.
-- Attendees are just users created for the purpose of being an entry in an attendee log. They are automatically "promoted" to Volunteer if they ever log in.
-- Banned users are prevented from interacting with the application entirely beyond signing in.
+
+-   Volunteer is the default role for users. They have time tracking capabilities, but not much else.
+-   Leads can authorize/deauthorize Kiosks.
+-   Managers can authorize/deauthorize Kiosks, view and manage volunteers' time entries, manage attendee log attendees and gatekeepers, and create users with a badge ID.
+-   Admins can do anything, but especially are responsible for general entity CRUD operations.
+-   Attendees are just users created for the purpose of being an entry in an attendee log. They are automatically "promoted" to Volunteer if they ever log in.
+-   Banned users are prevented from interacting with the application entirely beyond signing in.
 
 ## Time Tracking Details
+
 Since the primary purpose of Tracker is to track the time that volunteers spend working shifts, a lot of care has been put in to how that time is kept.
 
 ### Time Entries
+
 In order for a volunteer to enter time, they must visit an authorized kiosk at the beginning and end of their shift.
 When they clock in, they select a department the shift will be for, and a TimeEntry is created in the database with the current time as its `start` field and a null `stop` field.
 Any TimeEntry with a null `stop` field is considered to be an "ongoing" entry.
@@ -75,41 +82,50 @@ Upon clocking out, the ongoing TimeEntry is updated to fill in the `stop` field 
 A volunteer may only ever have a single ongoing TimeEntry.
 
 ### Time Bonuses
+
 An admin can create multiple TimeBonuses for an Event that apply within a time period (between `start` and `stop`) to specific Departments.
 Any TimeEntry that is assigned to a Department + Event with a TimeBonus and has its time range even partially within a TimeBonus period has the TimeBonus' multiplier applied to the amount of time that is within the bonus period.
 
 Example scenario:
-- A TimeBonus exists for departments "Crowd Control", "Operations", and "Art Gallery" for event "BLFC 2023", between the period of 2023-10-31 18:00 and 2023-10-31 20:00, with a multiplier of 2.
-- A TimeEntry is entered for the "Operations" department and "BLFC 2023" event, starting at 2023-10-31 16:00 and ending at 2023-10-31 19:00
+
+-   A TimeBonus exists for departments "Crowd Control", "Operations", and "Art Gallery" for event "BLFC 2023", between the period of 2023-10-31 18:00 and 2023-10-31 20:00, with a multiplier of 2.
+-   A TimeEntry is entered for the "Operations" department and "BLFC 2023" event, starting at 2023-10-31 16:00 and ending at 2023-10-31 19:00
 
 The TimeEntry's raw duration will be 3hrs, and its "earned time" (duration with bonuses) will be 4hrs.
 This is because the TimeEntry contained 1hr of time within the bonus period, so that single hour is considered to be worth double time.
 
 ### Auto-Stopping Ongoing Time Entries
+
 Each day at the configured day boundary hour (see [config/tracker.php], default 04:00), the application has a scheduled task to automatically terminate any ongoing time entries.
 This is to catch the cases where a volunteer forgets to clock out after their shift, thus leaving the time entry running perpetually.
 When a time entry is terminated this way, its stop time is updated to be either 1hr after the start time or the current time, whichever is sooner.
 A notification is sent that they're forced to acknowledge on the web page the next time they log in.
 
 ## Attendee Logs
+
 Attendee logs are an entity used to track attendees for a scheduled event such as a panel or meetup.
 They can have any number of users entered into them by badge ID, and they don't even require the users entered to be valid volunteers or staff.
 Any number of Gatekeepers can also be added to them, who will all be able to view and manage the attendees that are logged, regardless of their own role.
 
 ## Telegram Bot
+
 ### Account Linking
+
 Users can link their Telegram account to the application by scanning a QR code on the web page or manually visiting the proper Telegram link generated on it.
 The QR code simply directs them to the same aforementioned link, which should automatically open Telegram and send a `/start <setup key>` command to the bot.
 Every user has a Telegram setup key that is unique to them and randomly generated upon creation.
 When the bot receives the start command with their setup code, it stores the Telegram chat ID on their User and uses this for future communication.
 
 ### Notifications
+
 The bot will automatically send notifications to users with linked accounts for the following scenarios:
-- Their earned time has reached a reward's hours threshold
-- They have claimed a reward with a staff member
-- Their time entry has been auto-stopped at the day boundary hour
+
+-   Their earned time has reached a reward's hours threshold
+-   They have claimed a reward with a staff member
+-   Their time entry has been auto-stopped at the day boundary hour
 
 ### Commands
+
 When a user sends a message of any kind to the Telegram bot, Telegram contacts the configured webhook (`php artisan telegram:set-webhook`) to notify the application of the message.
 The message is checked for a valid command - if there is one, the command is processed.
 All Telegram commands are in [app/Telegram/Commands](/app/Telegram/Commands).
