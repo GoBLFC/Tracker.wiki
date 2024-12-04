@@ -22,14 +22,14 @@ With a single Compose file, you can configure and control all of the necessary c
 1. Adjust all placeholder configuration values in each containers' `env` keys.
    The critical ones that absolutely _must_ be changed are:
     - **App:** Main application services container for Tracker, where all of the actual code runs
-        - `APP_KEY` (see [Generating APP_KEY](#generating_app_key))
+        - `APP_KEY` (see [Generating APP_KEY](#generating-app_key))
         - `APP_URL` (full URL to Tracker without a trailing slash)
         - `DB_PASSWORD` (choose a long random password)
         - `REDIS_PASSWORD` (choose a long random password, different from the DB password)
         - `CONCAT_BASE_URI` (full URL to your ConCat instance without a trailing slash)
-        - `CONCAT_CLIENT_ID` (see [ConCat setup](#concat_setup))
-        - `CONCAT_CLIENT_SECRET` (see [ConCat setup](#concat_setup))
-        - `TELEGRAM_BOT_TOKEN` (see [Telegram setup](#telegram_setup))
+        - `CONCAT_CLIENT_ID` (see [ConCat setup](#concat-setup))
+        - `CONCAT_CLIENT_SECRET` (see [ConCat setup](#concat-setup))
+        - `TELEGRAM_BOT_TOKEN` (see [Telegram setup](#telegram-setup))
     - **Postgres:** All persistent data is stored in the PostgreSQL database running here
         - `POSTGRES_PASSWORD` (must match `DB_PASSWORD` on the Tracker container)
     - **Redis:** Ephemeral data is stored in the Redis cache running here
@@ -67,34 +67,34 @@ services:
         restart: always
         env:
             APP_NAME: BLFC Tracker
-			APP_ENV: production
-			APP_KEY: "base64:<randomly-generated app key>"
-			APP_DEBUG: false
-			APP_URL: https://tracker.test
-			LOG_CHANNEL: stack
-			LOG_STACK: daily
-			LOG_LEVEL: info
-			DB_CONNECTION: pgsql
-			DB_HOST: postgres
-			DB_PORT: 5432
-			DB_DATABASE: tracker
-			DB_USERNAME: tracker
-			DB_PASSWORD: "<some secure password>"
-			SESSION_DRIVER: redis
-			SESSION_LIFETIME: 60
-			SESSION_ENCRYPT: false
-			SESSION_PATH: /
-			SESSION_DOMAIN: null
-			QUEUE_CONNECTION: redis
-			CACHE_STORE: redis
-			REDIS_HOST: redis
-			REDIS_PORT: 6379
-			REDIS_PASSWORD: "<some secure password>"
-			CONCAT_BASE_URI: https://reg.gobltc.com
-			CONCAT_CLIENT_ID: "<ConCat client ID>"
-			CONCAT_CLIENT_SECRET: "<ConCat client secret>"
-			TELEGRAM_BOT_TOKEN: "<Telegram bot token>"
-			TRACKER_TIMEZONE: America/Los_Angeles
+            APP_ENV: production
+            APP_KEY: "base64:<randomly-generated app key>"
+            APP_DEBUG: false
+            APP_URL: https://tracker.test
+            LOG_CHANNEL: stack
+            LOG_STACK: daily
+            LOG_LEVEL: info
+            DB_CONNECTION: pgsql
+            DB_HOST: postgres
+            DB_PORT: 5432
+            DB_DATABASE: tracker
+            DB_USERNAME: tracker
+            DB_PASSWORD: "<some secure password>"
+            SESSION_DRIVER: redis
+            SESSION_LIFETIME: 60
+            SESSION_ENCRYPT: false
+            SESSION_PATH: /
+            SESSION_DOMAIN: null
+            QUEUE_CONNECTION: redis
+            CACHE_STORE: redis
+            REDIS_HOST: redis
+            REDIS_PORT: 6379
+            REDIS_PASSWORD: "<some secure password>"
+            CONCAT_BASE_URI: https://reg.gobltc.com
+            CONCAT_CLIENT_ID: "<ConCat client ID>"
+            CONCAT_CLIENT_SECRET: "<ConCat client secret>"
+            TELEGRAM_BOT_TOKEN: "<Telegram bot token>"
+            TRACKER_TIMEZONE: America/Los_Angeles
         volumes:
             - app-logs:/var/www/html/storage/logs
         depends_on:
@@ -105,9 +105,9 @@ services:
         image: postgres:17
         restart: always
         env:
-			POSTGRES_DB: tracker
-			POSTGRES_USER: tracker
-			POSTGRES_PASSWORD: "<some secure password>"
+            POSTGRES_DB: tracker
+            POSTGRES_USER: tracker
+            POSTGRES_PASSWORD: "<some secure password>"
         volumes:
             - postgres:/var/lib/postgresql/data
 
@@ -119,7 +119,7 @@ services:
             - redis-server --save 60 1 --loglevel warning --requirepass "$${REDIS_PASSWORD:?REDIS_PASSWORD not provided}"
         restart: always
         env:
-			REDIS_PASSWORD: "<some secure password>"
+            REDIS_PASSWORD: "<some secure password>"
         volumes:
             - redis:/data
 
@@ -127,11 +127,11 @@ services:
         image: ghcr.io/goblfc/tracker-nginx
         restart: always
         env:
-			NGINX_HOST: tracker.test
-			NGINX_HTTP_PORT: 80
-			NGINX_HTTPS_PORT: 443
-			NGINX_EXTERNAL_HTTP_PORT: 80
-			NGINX_EXTERNAL_HTTPS_PORT: 443
+            NGINX_HOST: tracker.test
+            NGINX_HTTP_PORT: 80
+            NGINX_HTTPS_PORT: 443
+            NGINX_EXTERNAL_HTTP_PORT: 80
+            NGINX_EXTERNAL_HTTPS_PORT: 443
         ports:
             - "80:80"
             - "443:443"
@@ -145,9 +145,9 @@ services:
         image: ghcr.io/goblfc/tracker-certbot
         restart: unless-stopped
         env:
-			LETSENCRYPT_DOMAIN: tracker.test
-			LETSENCRYPT_EMAIL: youremail@yourcon.org
-			LETSENCRYPT_DRY_RUN: true
+            LETSENCRYPT_DOMAIN: tracker.test
+            LETSENCRYPT_EMAIL: youremail@yourcon.org
+            LETSENCRYPT_DRY_RUN: true
         volumes:
             - certbot-conf:/etc/letsencrypt
             - certbot-www:/var/www/certbot
@@ -191,7 +191,7 @@ The resulting value should look something like `base64:QSiqblPkv+xnBBhP4Y3rvC4gt
 
 ## Updating
 
-A convenient update script is provided at [../.docker/scripts/update.sh](../.docker/scripts/update.sh).
+A convenient update script is provided at [/.docker/scripts/update.sh](/.docker/scripts/update.sh).
 In this order, that script does the following:
 
 1. Pulls the latest container images (`docker compose pull`)
@@ -217,9 +217,9 @@ Reverting the project (or at least the Compose file) to the previous version sho
 Follow this procedure to properly upgrade the database (starting with the server running the old version):
 
 1. Run `./docker/scripts/postgres-dump.sh` to dump the contents of the database to `pgdump.sql` in the project directory
-1. Stop the Postgres container (`docker compose -f docker-compose.prod.yml stop postgres`)
+1. Stop the Postgres container (`docker compose stop postgres`)
 1. Find the correct volume for the Postgres container in `docker volume ls` - it should be something like `projectname_postgres`
 1. Delete the volume of the Postgres container (`docker volume rm postgres_volume_name`)
-1. Start the Postgres container (`docker compose -f docker-compose.prod.yml start postgres`)
+1. Start the Postgres container (`docker compose start postgres`)
 1. Run `./docker/scripts/postgres-restore.sh` to import `pgdump.sql` into the new Postgres version
 1. Verify that the application is running properly and all of the correct data is in place
