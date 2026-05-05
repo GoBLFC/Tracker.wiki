@@ -9,20 +9,20 @@ At this point, only the admin pages are left on the legacy design.
 
 ## Frequently Used Directories
 
--   Routes: [routes](/routes)
--   Controllers: [app/Http/Controllers](/app/Http/Controllers)
--   Models: [app/Models](/app/Models)
--   Views: [resources/views](/resources/views)
--   Artisan commands: [app/Console/Commands](/app/Console/Commands)
--   Database migrations: [database/migrations](/database/migrations)
--   Configuration: [config](/config)
--   JavaScript/TypeScript assets: [resources/js](/resources/js)
--   Style assets (Sass/SCSS): [resources/sass](/resources/sass)
--   Image assets: [resources/img](/resources/img)
+*   Routes: [routes](/routes)
+*   Controllers: [app/Http/Controllers](/app/Http/Controllers)
+*   Models: [app/Models](/app/Models)
+*   Views: [resources/views](/resources/views)
+*   Artisan commands: [app/Console/Commands](/app/Console/Commands)
+*   Database migrations: [database/migrations](/database/migrations)
+*   Configuration: [config](/config)
+*   JavaScript/TypeScript assets: [resources/js](/resources/js)
+*   Style assets (Sass/SCSS): [resources/sass](/resources/sass)
+*   Image assets: [resources/img](/resources/img)
 
 ## Custom Artisan Commands
 
-Use `php artisan help` or `sail artisan help` to view a list of all available commands, not just custom ones.  
+Use `php artisan help` or `sail artisan help` to view a list of all available commands, not just custom ones.\
 Use `php artisan help <command name>` or `sail artisan help <command name>` to view detailed information for a specific command.
 
 | Name                   | Description                                                                                                                                                                     |
@@ -46,16 +46,16 @@ All models and their relationships are listed below, alongside a brief descripti
 | Name        | Table         | Description                                                                                                                                                                                  |
 | ----------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Activity    | activities    | Used for tracking events and changes to models for audit logging purposes. Belongs to a User via both subject and causer.                                                                    |
-| AttendeeLog | attendee_logs | A log to enter users into. Used for tracking attendance to a panel or other type of event. Has many Users, with `type` (`attendee` or `gatekeeper`) on the pivot table. Belongs to an Event. |
+| AttendeeLog | attendee\_logs | A log to enter users into. Used for tracking attendance to a panel or other type of event. Has many Users, with `type` (`attendee` or `gatekeeper`) on the pivot table. Belongs to an Event. |
 | Department  | departments   | An organizational unit for staff/volunteers of a convention.                                                                                                                                 |
 | Event       | events        | A single convention/other type of event that time is tracked for.                                                                                                                            |
 | Kiosk       | kiosks        | A device that has been authorized to allow volunteers to enter time on. These devices keep a cookie with the session key to identify themselves.                                             |
-| QuickCode   | quick_codes   | One-time-use sign-in codes for users. Expires 30 seconds after creation. Belongs to a User.                                                                                                  |
+| QuickCode   | quick\_codes   | One-time-use sign-in codes for users. Expires 30 seconds after creation. Belongs to a User.                                                                                                  |
 | Reward      | rewards       | Possible reward/goal for volunteers to thank them for their time once they reach a threshold. Belongs to an Event.                                                                           |
-| RewardClaim | reward_claims | Rewards claimed by users. Belongs to a User and a Reward.                                                                                                                                    |
+| RewardClaim | reward\_claims | Rewards claimed by users. Belongs to a User and a Reward.                                                                                                                                    |
 | Setting     | settings      | Application settings identified by a string and stored as JSON.                                                                                                                              |
-| TimeBonus   | time_bonuses  | Time periods that grant bonus volunteer time credit while being worked within. Belongs to an Event and many Departments.                                                                     |
-| TimeEntry   | time_entries  | Volunteer time clocked by users. Belongs to a User, a Department, and an Event.                                                                                                              |
+| TimeBonus   | time\_bonuses  | Time periods that grant bonus volunteer time credit while being worked within. Belongs to an Event and many Departments.                                                                     |
+| TimeEntry   | time\_entries  | Volunteer time clocked by users. Belongs to a User, a Department, and an Event.                                                                                                              |
 | User        | users         | Any user of the application. Has a role (Banned, Attendee, Volunteer, Staff, Lead, Manager, Admin) that determines permissions.                                                              |
 
 ## Permissions
@@ -63,12 +63,12 @@ All models and their relationships are listed below, alongside a brief descripti
 Permissions are implemented very simply at the moment.
 Users have a single assigned Role value, which is just an enum (Banned, Attendee, Volunteer, Staff, Lead, Manager, Admin).
 
--   Volunteer is the default role for users. They have time tracking capabilities, but not much else.
--   Leads can authorize/deauthorize Kiosks.
--   Managers can authorize/deauthorize Kiosks, view and manage volunteers' time entries, manage attendee log attendees and gatekeepers, and create users with a badge ID.
--   Admins can do anything, but especially are responsible for general entity CRUD operations.
--   Attendees are just users created for the purpose of being an entry in an attendee log. They are automatically "promoted" to Volunteer if they ever log in.
--   Banned users are prevented from interacting with the application entirely beyond signing in.
+*   Volunteer is the default role for users. They have time tracking capabilities, but not much else.
+*   Leads can authorize/deauthorize Kiosks.
+*   Managers can authorize/deauthorize Kiosks, view and manage volunteers' time entries, manage attendee log attendees and gatekeepers, and create users with a badge ID.
+*   Admins can do anything, but especially are responsible for general entity CRUD operations.
+*   Attendees are just users created for the purpose of being an entry in an attendee log. They are automatically "promoted" to Volunteer if they ever log in.
+*   Banned users are prevented from interacting with the application entirely beyond signing in.
 
 ## Time Tracking Details
 
@@ -90,15 +90,15 @@ Any TimeEntry that is assigned to a Department + Event with a TimeBonus and has 
 
 Example scenario:
 
--   A TimeBonus exists for departments "Crowd Control", "Operations", and "Art Gallery" for event "BLFC 2023", between the period of 2023-10-31 18:00 and 2023-10-31 20:00, with a multiplier of 2.
--   A TimeEntry is entered for the "Operations" department and "BLFC 2023" event, starting at 2023-10-31 16:00 and ending at 2023-10-31 19:00
+*   A TimeBonus exists for departments "Crowd Control", "Operations", and "Art Gallery" for event "BLFC 2023", between the period of 2023-10-31 18:00 and 2023-10-31 20:00, with a multiplier of 2.
+*   A TimeEntry is entered for the "Operations" department and "BLFC 2023" event, starting at 2023-10-31 16:00 and ending at 2023-10-31 19:00
 
 The TimeEntry's raw duration will be 3hrs, and its "earned time" (duration with bonuses) will be 4hrs.
 This is because the TimeEntry contained 1hr of time within the bonus period, so that single hour is considered to be worth double time.
 
 ### Auto-Stopping Ongoing Time Entries
 
-Each day at the configured day boundary hour (see [config/tracker.php], default 04:00), the application has a scheduled task to automatically terminate any ongoing time entries.
+Each day at the configured day boundary hour (see \[config/tracker.php], default 04:00), the application has a scheduled task to automatically terminate any ongoing time entries.
 This is to catch the cases where a volunteer forgets to clock out after their shift, thus leaving the time entry running perpetually.
 When a time entry is terminated this way, its stop time is updated to be either 1hr after the start time or the current time, whichever is sooner.
 A notification is sent that they're forced to acknowledge on the web page the next time they log in.
@@ -122,9 +122,9 @@ When the bot receives the start command with their setup code, it stores the Tel
 
 The bot will automatically send notifications to users with linked accounts for the following scenarios:
 
--   Their earned time has reached a reward's hours threshold
--   They have claimed a reward with a staff member
--   Their time entry has been auto-stopped at the day boundary hour
+*   Their earned time has reached a reward's hours threshold
+*   They have claimed a reward with a staff member
+*   Their time entry has been auto-stopped at the day boundary hour
 
 ### Commands
 
